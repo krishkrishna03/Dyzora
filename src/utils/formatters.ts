@@ -1,4 +1,4 @@
-import { ColorPaletteId } from '../types/datavision';
+import { ColorPaletteId } from '../types/analytics';
 
 export interface PaletteTheme {
   id: ColorPaletteId;

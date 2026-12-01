@@ -6,7 +6,7 @@ import {
   DataRow,
   TimeGranularity,
   WidgetConfig,
-} from '../types/datavision';
+} from '../types/analytics';
 import { isNullishValue, parseDateValue, parseNumericValue } from './dataParser';
 
 export function filterDatasetRows(

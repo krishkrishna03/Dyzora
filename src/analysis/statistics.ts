@@ -11,7 +11,7 @@ import {
   TimeGranularity,
   TimeSeriesPoint,
   TimeSeriesResult,
-} from '../types/datavision';
+} from '../types/analytics';
 import { isNullishValue, parseDateValue, parseNumericValue } from '../utils/dataParser';
 
 function quantile(sorted: number[], p: number): number {

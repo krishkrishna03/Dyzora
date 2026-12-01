@@ -12,7 +12,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { runAnalysisEngine } from '../../analysis/engine';
 import { coerceEditedValue, useDatasetStore } from '../../store/store';
-import { DataRow, DatasetRecord } from '../../types/datavision';
+import { DataRow, DatasetRecord } from '../../types/analytics';
 
 interface DataEditModalProps {
   dataset: DatasetRecord;

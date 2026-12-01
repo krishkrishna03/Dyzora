@@ -1,4 +1,4 @@
-import { ColumnProfile, ColumnRole, ColumnType, DataRow } from '../types/datavision';
+import { ColumnProfile, ColumnRole, ColumnType, DataRow } from '../types/analytics';
 import {
   hasCurrencyFormatting,
   hasDateHint,

@@ -13,13 +13,30 @@ import {
   SessionDraftSnapshot,
   TemplateRecord,
   WidgetConfig,
-} from '../types/datavision';
+} from '../types/analytics';
 import { parseNumericValue } from '../utils/dataParser';
+
+// Preserve existing browser data while moving to Dyzora storage names.
+const LEGACY_STORAGE_KEYS: Record<string, string> = {
+  'dyzora-datasets': 'ai-dashboard-data',
+  'dyzora-dashboards': 'ai-dashboard-boards',
+  'dyzora-templates': 'ai-dashboard-templates',
+};
 
 const idbStorage: StateStorage = {
   getItem: async (name: string): Promise<string | null> => {
-    const val = await get<string>(name);
-    return val ?? null;
+    let value = await get<string>(name);
+    if (value !== undefined) return value;
+
+    const legacyKey = LEGACY_STORAGE_KEYS[name];
+    if (!legacyKey) return null;
+
+    value = await get<string>(legacyKey);
+    if (value === undefined) return null;
+
+    await set(name, value);
+    await del(legacyKey);
+    return value;
   },
   setItem: async (name: string, value: string): Promise<void> => {
     await set(name, value);
@@ -34,7 +51,7 @@ function createId(prefix: string): string {
 }
 
 // ============================================================================
-// 1. Dataset Store (ai-dashboard-data)
+// 1. Dataset Store
 // ============================================================================
 
 interface DatasetState {
@@ -257,14 +274,14 @@ export const useDatasetStore = create<DatasetState>()(
       getDataset: (id) => getState().datasets.find((d) => d.id === id),
     }),
     {
-      name: 'ai-dashboard-data',
+      name: 'dyzora-datasets',
       storage: createJSONStorage(() => idbStorage),
     }
   )
 );
 
 // ============================================================================
-// 2. Dashboard Store (ai-dashboard-boards)
+// 2. Dashboard Store
 // ============================================================================
 
 const SESSION_DRAFT_KEY = 'axiom_session_draft_v1';
@@ -671,7 +688,7 @@ export const useDashboardStore = create<DashboardState>()(
       getDashboard: (id) => getState().dashboards.find((b) => b.id === id),
     }),
     {
-      name: 'ai-dashboard-boards',
+      name: 'dyzora-dashboards',
       storage: createJSONStorage(() => idbStorage),
       partialize: (state) => ({
         dashboards: state.dashboards,
@@ -682,7 +699,7 @@ export const useDashboardStore = create<DashboardState>()(
 );
 
 // ============================================================================
-// 3. Template Store (ai-dashboard-templates)
+// 3. Template Store
 // ============================================================================
 
 const BUILT_IN_TEMPLATES: TemplateRecord[] = [
@@ -812,7 +829,7 @@ export const useTemplateStore = create<TemplateState>()(
       },
     }),
     {
-      name: 'ai-dashboard-templates',
+      name: 'dyzora-templates',
       storage: createJSONStorage(() => idbStorage),
     }
   )

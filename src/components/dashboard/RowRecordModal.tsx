@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, RefreshCw, RotateCcw, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { ColumnProfile, DataRow } from '../../types/datavision';
+import { ColumnProfile, DataRow } from '../../types/analytics';
 
 interface RowRecordModalProps {
   datasetName?: string;

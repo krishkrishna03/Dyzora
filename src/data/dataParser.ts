@@ -1,6 +1,6 @@
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
-import { DataRow } from '../types/datavision';
+import { DataRow } from '../types/analytics';
 
 export interface ParseProgress {
   fileName: string;

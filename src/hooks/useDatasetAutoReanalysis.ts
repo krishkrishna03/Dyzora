@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { runAnalysisEngine } from '../analysis/engine';
 import { useDashboardStore, useDatasetStore } from '../store/store';
-import { DatasetRecord } from '../types/datavision';
+import { DatasetRecord } from '../types/analytics';
 
 interface AutoReanalysisState {
   refreshKey: number;

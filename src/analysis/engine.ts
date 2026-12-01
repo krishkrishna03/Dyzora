@@ -1,4 +1,4 @@
-import { AnalysisResult, DataRow } from '../types/datavision';
+import { AnalysisResult, DataRow } from '../types/analytics';
 import { selectDashboardCharts } from './chartSelector';
 import { evaluateDataQuality } from './dataQuality';
 import { generateInsights } from './insightGenerator';

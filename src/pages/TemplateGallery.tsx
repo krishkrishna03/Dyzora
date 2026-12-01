@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppShell } from '../components/layout/AppShell';
 import { useDashboardStore, useDatasetStore, useTemplateStore } from '../store/store';
-import { DatasetRecord, TemplateRecord } from '../types/datavision';
+import { DatasetRecord, TemplateRecord } from '../types/analytics';
 import { formatDateShort } from '../utils/formatters';
 
 export function TemplateGallery() {

@@ -1,4 +1,4 @@
-import { AnalysisResult, ChartType, WidgetConfig } from '../types/datavision';
+import { AnalysisResult, ChartType, WidgetConfig } from '../types/analytics';
 import { PALETTE_ROTATION } from './formatters';
 
 export function suggestNewWidgetConfig(

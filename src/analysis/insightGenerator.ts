@@ -6,7 +6,7 @@ import {
   NumericStats,
   SegmentAggregation,
   TimeSeriesResult,
-} from '../types/datavision';
+} from '../types/analytics';
 import { formatNumber } from '../utils/formatters';
 
 export function generateInsights(params: {
