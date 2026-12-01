@@ -11,6 +11,8 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(() => {
   return {
+    root: projectRoot,
+
     // Plugins
     plugins: [
       react(),
