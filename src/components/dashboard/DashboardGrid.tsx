@@ -11,7 +11,7 @@ import {
   GridLayoutItem,
   ResponsiveLayoutMap,
   WidgetConfig,
-} from '../../types/datavision';
+} from '../../types/analytics';
 import { ChartWidget } from '../charts/ChartWidget';
 
 interface DashboardGridProps {

@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { ColumnProfile, DataRow } from '../../types/datavision';
+import { ColumnProfile, DataRow } from '../../types/analytics';
 import { RowRecordModal } from './RowRecordModal';
 
 interface LiveDataEditorProps {

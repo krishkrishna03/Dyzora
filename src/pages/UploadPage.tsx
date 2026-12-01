@@ -16,7 +16,7 @@ import { APP_NAME } from '../config/brand';
 import { parseDataFiles, ParsedDatasetPayload, ParseProgress } from '../data/dataParser';
 import { SAMPLE_DATASETS, SampleDatasetMeta } from '../data/sampleDatasets';
 import { useDashboardStore, useDatasetStore } from '../store/store';
-import { AnalysisResult } from '../types/datavision';
+import { AnalysisResult } from '../types/analytics';
 import { formatBytes } from '../utils/formatters';
 
 export function UploadPage() {

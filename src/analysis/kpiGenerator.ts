@@ -3,7 +3,7 @@ import {
   KpiDefinition,
   NumericStats,
   TimeSeriesResult,
-} from '../types/datavision';
+} from '../types/analytics';
 import { PALETTE_ROTATION } from '../utils/formatters';
 
 export function generateKpis(params: {

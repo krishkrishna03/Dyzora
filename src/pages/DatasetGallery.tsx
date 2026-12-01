@@ -5,7 +5,7 @@ import { runAnalysisEngine } from '../analysis/engine';
 import { LiveDataEditor } from '../components/dashboard/LiveDataEditor';
 import { AppShell } from '../components/layout/AppShell';
 import { useDashboardStore, useDatasetStore } from '../store/store';
-import { DatasetRecord } from '../types/datavision';
+import { DatasetRecord } from '../types/analytics';
 import { formatBytes, formatDateShort } from '../utils/formatters';
 
 export function DatasetGallery() {

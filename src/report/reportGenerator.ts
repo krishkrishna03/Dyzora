@@ -1,7 +1,7 @@
 import { toPng } from 'html-to-image';
 import { jsPDF } from 'jspdf';
 import { APP_NAME, APP_VERSION_NAME } from '../config/brand';
-import { AnalysisResult, DashboardRecord } from '../types/datavision';
+import { AnalysisResult, DashboardRecord } from '../types/analytics';
 import { formatDateShort, formatNumber } from '../utils/formatters';
 
 export async function exportDashboardToPng(
@@ -112,7 +112,11 @@ export async function exportDashboardToPdf(params: {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9);
   doc.setTextColor(255, 255, 255);
-  doc.text(`DATAVISION ${APP_VERSION_NAME.toUpperCase()} ANALYTICAL REPORT`, margin, 13);
+  doc.text(
+    `${APP_NAME.toUpperCase()} ${APP_VERSION_NAME.toUpperCase()} ANALYTICAL REPORT`,
+    margin,
+    13
+  );
 
   doc.setFontSize(18);
   doc.setTextColor(248, 250, 252);

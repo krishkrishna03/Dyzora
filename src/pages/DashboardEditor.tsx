@@ -34,8 +34,8 @@ import { APP_NAME } from '../config/brand';
 import { useDatasetAutoReanalysis } from '../hooks/useDatasetAutoReanalysis';
 import { exportDashboardToPdf, exportDashboardToPng } from '../report/reportGenerator';
 import { useDashboardStore, useDatasetStore, useTemplateStore } from '../store/store';
-import { DataRow, WidgetConfig } from '../types/datavision';
-import { suggestNewWidgetConfig } from '../utils/aiSuggester';
+import { DataRow, WidgetConfig } from '../types/analytics';
+import { suggestNewWidgetConfig } from '../utils/widgetSuggester';
 import { filterDatasetRows } from '../utils/chartDataProcessor';
 import { formatNumber } from '../utils/formatters';
 

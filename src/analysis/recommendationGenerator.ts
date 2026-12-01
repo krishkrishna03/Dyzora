@@ -6,7 +6,7 @@ import {
   RecommendationItem,
   SegmentAggregation,
   TimeSeriesResult,
-} from '../types/datavision';
+} from '../types/analytics';
 
 export function generateRecommendationsAndQuestions(params: {
   measures: string[];

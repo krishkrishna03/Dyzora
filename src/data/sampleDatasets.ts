@@ -1,4 +1,4 @@
-import { DataRow } from '../types/datavision';
+import { DataRow } from '../types/analytics';
 import { ParsedDatasetPayload } from './dataParser';
 
 export interface SampleDatasetMeta {

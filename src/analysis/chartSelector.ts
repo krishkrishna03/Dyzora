@@ -8,7 +8,7 @@ import {
   ResponsiveLayoutMap,
   TimeSeriesResult,
   WidgetConfig,
-} from '../types/datavision';
+} from '../types/analytics';
 import { PALETTE_ROTATION } from '../utils/formatters';
 
 export interface ChartSelectionOutput {

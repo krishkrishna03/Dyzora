@@ -7,7 +7,7 @@ import {
   ColorPaletteId,
   DataRow,
   WidgetConfig,
-} from '../../types/datavision';
+} from '../../types/analytics';
 import { COLOR_PALETTES } from '../../utils/formatters';
 import { ChartWidget } from '../charts/ChartWidget';
 

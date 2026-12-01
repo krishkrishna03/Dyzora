@@ -1,4 +1,4 @@
-import { ColumnProfile, DataQualityIssue, DataQualityReport, DataRow } from '../types/datavision';
+import { ColumnProfile, DataQualityIssue, DataQualityReport, DataRow } from '../types/analytics';
 
 export function evaluateDataQuality(
   rows: DataRow[],

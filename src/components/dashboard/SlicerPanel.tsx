@@ -1,6 +1,6 @@
 import { Calendar, Check, ChevronDown, Filter, RotateCcw, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnalysisResult, DashboardFilters, DataRow } from '../../types/datavision';
+import { AnalysisResult, DashboardFilters, DataRow } from '../../types/analytics';
 import { isNullishValue } from '../../utils/dataParser';
 
 interface SlicerPanelProps {

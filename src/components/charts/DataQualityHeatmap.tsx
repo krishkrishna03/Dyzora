@@ -1,6 +1,6 @@
 import * as d3 from 'd3';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ColumnProfile, DataRow } from '../../types/datavision';
+import { ColumnProfile, DataRow } from '../../types/analytics';
 import { parseNumericValue } from '../../utils/dataParser';
 
 export interface DataQualityHeatmapProps {

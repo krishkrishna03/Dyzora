@@ -1,6 +1,6 @@
-# DataVision — AI-Powered Dashboard Builder
+# Dyzora — Browser-Based Dashboard Studio
 
-DataVision is a web application that turns raw data files into polished, interactive analytics dashboards in seconds. Upload a **CSV, Excel, or JSON** file and the built-in analysis engine profiles every column, computes statistics, detects data quality issues, and automatically generates KPI cards, charts, and written insights — all presented in a dark-blue themed workspace that you can edit, filter, rearrange, and export.
+Dyzora is a web application that turns raw data files into polished, interactive analytics dashboards in seconds. Upload a **CSV, Excel, or JSON** file and the built-in analysis engine profiles every column, computes statistics, detects data quality issues, and automatically generates KPI cards, charts, and written insights — all presented in a dark-blue themed workspace that you can edit, filter, rearrange, and export.
 
 Everything runs entirely in your browser. No data is ever sent to a server, and no account is required.
 
@@ -146,7 +146,7 @@ src/
 ├── store/
 │   └── store.js                   # Zustand stores (datasets, dashboards, templates)
 └── utils/
-    ├── aiSuggester.js             # Legacy chart suggestion helpers + number formatting
+    ├── widgetSuggester.ts         # Chart suggestion helpers
     ├── chartDataProcessor.js      # Live filtering & recomputation of chart data
     ├── dataParser.js              # Column type detection helpers
     └── reportGenerator.js         # Earlier report generator
@@ -180,8 +180,8 @@ All data lives in **your browser's IndexedDB** via Zustand's persist middleware,
 
 | Store | Contents |
 |---|---|
-| `ai-dashboard-data` | Uploaded datasets (schema, sample of up to 5,000 rows, 50-row preview, analysis results) |
-| `ai-dashboard-boards` | Saved dashboards (charts, layout, filters, analysis snapshot) |
-| `ai-dashboard-templates` | Reusable dashboard templates |
+| `dyzora-datasets` | Uploaded datasets (schema, sample of up to 5,000 rows, 50-row preview, analysis results) |
+| `dyzora-dashboards` | Saved dashboards (charts, layout, filters, analysis snapshot) |
+| `dyzora-templates` | Reusable dashboard templates |
 
 Nothing leaves your machine — there is no server, no account, and no tracking of your data. Clearing your browser storage removes saved datasets and dashboards.

@@ -32,7 +32,7 @@ import {
   YAxis,
   ZAxis,
 } from 'recharts';
-import { ColumnProfile, DataRow, WidgetConfig } from '../../types/datavision';
+import { ColumnProfile, DataRow, WidgetConfig } from '../../types/analytics';
 import {
   computeCategoricalChartData,
   computeScatterChartData,
