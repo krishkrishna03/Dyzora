@@ -10,6 +10,7 @@ import { LandingPage } from './pages/LandingPage';
 import { TemplateGallery } from './pages/TemplateGallery';
 import { UploadPage } from './pages/UploadPage';
 import { bootstrapDemoWorkspace } from './store/store';
+import { AppThemeProvider } from './components/theme/AppThemeContext';
 
 export default function App() {
   useDatasetAutoReanalysis();
@@ -19,17 +20,19 @@ export default function App() {
   }, []);
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/upload" element={<UploadPage />} />
-        <Route path="/dashboard" element={<DashboardEditor />} />
-        <Route path="/dashboard/:id" element={<DashboardEditor />} />
-        <Route path="/dashboards" element={<DashboardGallery />} />
-        <Route path="/datasets" element={<DatasetGallery />} />
-        <Route path="/templates" element={<TemplateGallery />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
+    <AppThemeProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/upload" element={<UploadPage />} />
+          <Route path="/dashboard" element={<DashboardEditor />} />
+          <Route path="/dashboard/:id" element={<DashboardEditor />} />
+          <Route path="/dashboards" element={<DashboardGallery />} />
+          <Route path="/datasets" element={<DatasetGallery />} />
+          <Route path="/templates" element={<TemplateGallery />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AppThemeProvider>
   );
 }
