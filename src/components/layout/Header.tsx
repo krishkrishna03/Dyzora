@@ -30,7 +30,7 @@ export function Header({
   const navigate = useNavigate();
 
   return (
-    <header className="sticky top-0 z-30 h-16 px-4 sm:px-6 flex items-center justify-between gap-4 bg-[#060B18]/80 backdrop-blur-xl border-b border-blue-400/14 shrink-0">
+    <header className="sticky top-0 z-45 h-16 px-4 sm:px-6 flex items-center justify-between gap-4 bg-[#060B18]/80 backdrop-blur-xl border-b border-blue-400/14 shrink-0">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
