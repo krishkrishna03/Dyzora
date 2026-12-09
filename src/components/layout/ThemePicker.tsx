@@ -1,17 +1,39 @@
 import { Check, Palette } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ColorPaletteId } from '../../types/analytics';
 import { COLOR_PALETTES } from '../../utils/formatters';
-import { useAppTheme } from '../theme/AppThemeContext';
+import { getAppThemeHueRotation, useAppTheme } from '../theme/AppThemeContext';
 
 const PALETTE_IDS = Object.keys(COLOR_PALETTES) as ColorPaletteId[];
 
 export function ThemePicker() {
   const { theme, setTheme } = useAppTheme();
   const [open, setOpen] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
+  const inverseHue = getAppThemeHueRotation(theme);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!pickerRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [open]);
 
   return (
-    <div className="relative">
+    <div ref={pickerRef} className="relative">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -46,7 +68,10 @@ export function ThemePicker() {
                 <span
                   aria-hidden="true"
                   className="h-3 w-3 rounded-full shrink-0"
-                  style={{ backgroundColor: palette.primary }}
+                  style={{
+                    backgroundColor: palette.primary,
+                    filter: inverseHue === 0 ? undefined : `hue-rotate(-${inverseHue}deg)`,
+                  }}
                 />
                 <span className="flex-1">{palette.label}</span>
                 {isSelected && <Check className="w-3.5 h-3.5 text-white" />}
