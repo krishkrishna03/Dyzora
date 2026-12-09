@@ -291,7 +291,7 @@ export function DashboardEditor() {
       hideHeader={isFullscreen}
     >
       <div
-        className={`${isFullscreen ? 'min-h-screen bg-[#060B18]' : ''} px-4 sm:px-6 py-5 space-y-4 max-w-[1600px] mx-auto`}
+        className={`${isFullscreen ? 'min-h-screen bg-[#060B18]' : ''} px-4 sm:px-6 py-5 space-y-4 max-w-[1600px] lg:max-w-[min(1600px,calc(100vw-16rem))] mx-auto`}
       >
         {/* Top Workspace Header & Toolbar */}
         <div className="relative z-40 dv-glass rounded-xl px-4 py-3.5 space-y-3">
