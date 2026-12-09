@@ -69,11 +69,16 @@ function getHue(hex: string): number {
   return ((hue * 60) % 360 + 360) % 360;
 }
 
-export function getAppThemeFilter(theme: ColorPaletteId): string | undefined {
-  const rotation =
+export function getAppThemeHueRotation(theme: ColorPaletteId): number {
+  return (
     (getHue(COLOR_PALETTES[theme].primary) -
       getHue(COLOR_PALETTES.cobalt.primary) +
       360) %
-    360;
+    360
+  );
+}
+
+export function getAppThemeFilter(theme: ColorPaletteId): string | undefined {
+  const rotation = getAppThemeHueRotation(theme);
   return rotation === 0 ? undefined : `hue-rotate(${rotation}deg)`;
 }
