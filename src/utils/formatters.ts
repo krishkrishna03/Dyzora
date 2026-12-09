@@ -17,7 +17,7 @@ export const COLOR_PALETTES: Record<ColorPaletteId, PaletteTheme> = {
     primary: '#3B82F6',
     secondary: '#60A5FA',
     tertiary: '#1D4ED8',
-    series: ['#3B82F6', '#0EA5E9', '#6366F1', '#38BDF8', '#818CF8', '#2563EB'],
+    series: ['#3B82F6', '#F97316', '#10B981', '#F43F5E', '#8B5CF6', '#FBBF24'],
     glow: 'rgba(59, 130, 246, 0.22)',
   },
   cyan: {
@@ -26,7 +26,7 @@ export const COLOR_PALETTES: Record<ColorPaletteId, PaletteTheme> = {
     primary: '#0EA5E9',
     secondary: '#38BDF8',
     tertiary: '#0284C7',
-    series: ['#0EA5E9', '#22D3EE', '#3B82F6', '#67E8F9', '#2DD4BF', '#0284C7'],
+    series: ['#0EA5E9', '#F97316', '#8B5CF6', '#10B981', '#F43F5E', '#FBBF24'],
     glow: 'rgba(14, 165, 233, 0.22)',
   },
   emerald: {
@@ -35,7 +35,7 @@ export const COLOR_PALETTES: Record<ColorPaletteId, PaletteTheme> = {
     primary: '#10B981',
     secondary: '#34D399',
     tertiary: '#059669',
-    series: ['#10B981', '#14B8A6', '#0EA5E9', '#34D399', '#2DD4BF', '#059669'],
+    series: ['#10B981', '#F43F5E', '#0EA5E9', '#F59E0B', '#8B5CF6', '#3B82F6'],
     glow: 'rgba(16, 185, 129, 0.22)',
   },
   amber: {
@@ -44,7 +44,7 @@ export const COLOR_PALETTES: Record<ColorPaletteId, PaletteTheme> = {
     primary: '#F59E0B',
     secondary: '#FBBF24',
     tertiary: '#D97706',
-    series: ['#F59E0B', '#FB923C', '#3B82F6', '#FBBF24', '#F97316', '#D97706'],
+    series: ['#F59E0B', '#3B82F6', '#10B981', '#F43F5E', '#8B5CF6', '#0EA5E9'],
     glow: 'rgba(245, 158, 11, 0.22)',
   },
   violet: {
@@ -53,7 +53,7 @@ export const COLOR_PALETTES: Record<ColorPaletteId, PaletteTheme> = {
     primary: '#8B5CF6',
     secondary: '#A78BFA',
     tertiary: '#6D28D9',
-    series: ['#8B5CF6', '#6366F1', '#3B82F6', '#A78BFA', '#EC4899', '#7C3AED'],
+    series: ['#8B5CF6', '#10B981', '#F59E0B', '#0EA5E9', '#F43F5E', '#3B82F6'],
     glow: 'rgba(139, 92, 246, 0.22)',
   },
   rose: {
@@ -62,7 +62,7 @@ export const COLOR_PALETTES: Record<ColorPaletteId, PaletteTheme> = {
     primary: '#F43F5E',
     secondary: '#FB7185',
     tertiary: '#E11D48',
-    series: ['#F43F5E', '#FB7185', '#3B82F6', '#F59E0B', '#EC4899', '#E11D48'],
+    series: ['#F43F5E', '#0EA5E9', '#10B981', '#F59E0B', '#8B5CF6', '#3B82F6'],
     glow: 'rgba(244, 63, 94, 0.22)',
   },
 };
