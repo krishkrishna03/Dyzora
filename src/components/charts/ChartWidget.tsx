@@ -132,6 +132,7 @@ export const ChartWidget = memo(function ChartWidget({
 }: ChartWidgetProps) {
   const palette = COLOR_PALETTES[widget.palette] ?? COLOR_PALETTES.cobalt;
   const yColProfile = columns.find((c) => c.name === widget.yAxis);
+  const secondaryColProfile = columns.find((c) => c.name === widget.secondaryMetric);
   const valueFormat: 'number' | 'currency' | 'percent' | 'compact' =
     widget.kpiFormat ??
     (yColProfile?.isCurrency
@@ -139,6 +140,12 @@ export const ChartWidget = memo(function ChartWidget({
       : yColProfile?.isPercentage
         ? 'percent'
         : 'compact');
+  const secondaryValueFormat: 'number' | 'currency' | 'percent' | 'compact' =
+    secondaryColProfile?.isCurrency
+      ? 'currency'
+      : secondaryColProfile?.isPercentage
+        ? 'percent'
+        : 'compact';
 
   // Table local search, sort, row modal & add-row state
   const [tableSearch, setTableSearch] = useState('');
@@ -848,7 +855,7 @@ export const ChartWidget = memo(function ChartWidget({
           ) : (
             /* Vertical Bar or Stacked Bar */
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={seriesData} margin={{ top: 10, right: 16, bottom: 8, left: 4 }}>
+              <BarChart data={seriesData} margin={{ top: 10, right: widget.secondaryMetric ? 48 : 16, bottom: 8, left: 4 }}>
                 {widget.showGrid !== false && (
                   <CartesianGrid
                     stroke="rgba(56, 189, 248, 0.14)"
@@ -864,11 +871,22 @@ export const ChartWidget = memo(function ChartWidget({
                   tickFormatter={(v) => truncateLabel(String(v), 14)}
                 />
                 <YAxis
+                  yAxisId="primary"
                   tick={{ fill: 'rgba(255, 255, 255, 0.82)', fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(v) => formatNumber(Number(v), valueFormat)}
                 />
+                {widget.type === 'stacked_bar' && widget.secondaryMetric && (
+                  <YAxis
+                    yAxisId="secondary"
+                    orientation="right"
+                    tick={{ fill: palette.series[1] || '#0EA5E9', fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                    tickFormatter={(v) => formatNumber(Number(v), secondaryValueFormat)}
+                  />
+                )}
                 <Tooltip
                   cursor={{ fill: 'rgba(59, 130, 246, 0.08)' }}
                   content={<DarkTooltip valueFormat={valueFormat} />}
@@ -879,11 +897,11 @@ export const ChartWidget = memo(function ChartWidget({
                   />
                 )}
                 <Bar
+                  yAxisId="primary"
                   dataKey="value"
                   name={widget.yAxis || 'Count'}
-                  stackId={widget.type === 'stacked_bar' ? 'stack' : undefined}
                   fill={palette.primary}
-                  radius={widget.type === 'stacked_bar' ? [0, 0, 0, 0] : [5, 5, 0, 0]}
+                  radius={[5, 5, 0, 0]}
                   onClick={(_entry, idx) => handleBarOrSliceClick(seriesData[idx]?.rawName)}
                   className={onCrossFilter ? 'cursor-pointer' : undefined}
                 >
@@ -902,9 +920,9 @@ export const ChartWidget = memo(function ChartWidget({
                 </Bar>
                 {widget.type === 'stacked_bar' && widget.secondaryMetric && (
                   <Bar
+                    yAxisId="secondary"
                     dataKey="secondary"
                     name={widget.secondaryMetric}
-                    stackId="stack"
                     fill={palette.series[1] || '#0EA5E9'}
                     radius={[5, 5, 0, 0]}
                     onClick={(_entry, idx) => handleBarOrSliceClick(seriesData[idx]?.rawName)}
