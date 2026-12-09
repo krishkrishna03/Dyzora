@@ -9,6 +9,7 @@ import {
   WidgetConfig,
 } from '../../types/analytics';
 import { COLOR_PALETTES } from '../../utils/formatters';
+import { getAppThemeHueRotation, useAppTheme } from '../theme/AppThemeContext';
 import { ChartWidget } from '../charts/ChartWidget';
 
 interface ChartEditorModalProps {
@@ -55,6 +56,8 @@ export function ChartEditorModal({
   onClose,
 }: ChartEditorModalProps) {
   const [draft, setDraft] = useState<WidgetConfig>({ ...initialWidget });
+  const { theme: appTheme } = useAppTheme();
+  const inverseHue = getAppThemeHueRotation(appTheme);
 
   const allColumns = analysis.columns.map((c) => c.name);
   const measureColumns = analysis.measures;
@@ -269,9 +272,21 @@ export function ChartEditorModal({
                       }`}
                     >
                       <span
-                        className="w-3 h-3 rounded-xs shrink-0"
-                        style={{ backgroundColor: p.primary }}
-                      />
+                        className="flex items-center -space-x-1 shrink-0"
+                        style={{
+                          filter: inverseHue === 0 ? undefined : `hue-rotate(-${inverseHue}deg)`,
+                        }}
+                        aria-hidden="true"
+                      >
+                        <span
+                          className="w-3 h-3 rounded-full border border-black/30"
+                          style={{ backgroundColor: p.series[0] }}
+                        />
+                        <span
+                          className="w-3 h-3 rounded-full border border-black/30"
+                          style={{ backgroundColor: p.series[1] }}
+                        />
+                      </span>
                       <span className="truncate">{p.label.split(' ')[0]}</span>
                     </button>
                   );
