@@ -20,6 +20,7 @@ export interface ParsedDatasetPayload {
   columnNames: string[];
 }
 
+const MAX_SAMPLE_ROWS = 5000;
 const MAX_PREVIEW_ROWS = 50;
 
 function flattenObject(obj: Record<string, unknown>, prefix = ''): DataRow {
@@ -45,17 +46,7 @@ function flattenObject(obj: Record<string, unknown>, prefix = ''): DataRow {
   return out;
 }
 
-function normalizeRows(rawRows: unknown[]): DataRow[] {
-  const result: DataRow[] = [];
-  for (const item of rawRows) {
-    if (item && typeof item === 'object' && !Array.isArray(item)) {
-      result.push(flattenObject(item as Record<string, unknown>));
-    }
-  }
-  return result;
-}
-
-class FullDataCollector {
+class ReservoirSampler {
   public readonly sample: DataRow[] = [];
   public readonly preview: DataRow[] = [];
   public totalSeen = 0;
@@ -65,7 +56,14 @@ class FullDataCollector {
       this.preview.push(row);
     }
     this.totalSeen++;
-    this.sample.push(row);
+    if (this.sample.length < MAX_SAMPLE_ROWS) {
+      this.sample.push(row);
+    } else {
+      const sampleIndex = Math.floor(Math.random() * this.totalSeen);
+      if (sampleIndex < MAX_SAMPLE_ROWS) {
+        this.sample[sampleIndex] = row;
+      }
+    }
   }
 
   pushBatch(rows: DataRow[]) {
@@ -77,12 +75,13 @@ class FullDataCollector {
 
 async function parseCsvFile(
   file: File,
-  collector: FullDataCollector,
+  sampler: ReservoirSampler,
   columnSet: Set<string>,
   onProgress?: (rowsProcessed: number, percent: number) => void
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     let rowsProcessed = 0;
+    let nextYieldAt = 50_000;
     const totalSize = Math.max(file.size, 1);
 
     Papa.parse<DataRow>(file, {
@@ -99,12 +98,16 @@ async function parseCsvFile(
         const rows = results.data;
         if (rows && rows.length > 0) {
           rowsProcessed += rows.length;
-          collector.pushBatch(rows);
+          sampler.pushBatch(rows);
         }
         const cursor = (results.meta as unknown as { cursor?: number }).cursor ?? 0;
         const pct = Math.min(99, Math.round((cursor / totalSize) * 100));
         onProgress?.(rowsProcessed, pct);
-
+        if (rowsProcessed >= nextYieldAt) {
+          nextYieldAt = rowsProcessed + 50_000;
+          parser.pause();
+          setTimeout(() => parser.resume(), 0);
+        }
       },
       complete: () => {
         onProgress?.(rowsProcessed, 100);
@@ -119,7 +122,7 @@ async function parseCsvFile(
 
 async function parseExcelFile(
   file: File,
-  collector: FullDataCollector,
+  sampler: ReservoirSampler,
   columnSet: Set<string>,
   onProgress?: (rowsProcessed: number, percent: number) => void
 ): Promise<void> {
@@ -139,19 +142,22 @@ async function parseExcelFile(
     defval: null,
     raw: false,
   });
-  const rows = normalizeRows(raw);
-  for (const row of rows.slice(0, 20)) {
-    for (const k of Object.keys(row)) {
-      if (k.trim()) columnSet.add(k);
+  for (let i = 0; i < raw.length; i++) {
+    const item = raw[i];
+    const row = flattenObject(item);
+    if (i < 20) {
+      for (const key of Object.keys(row)) {
+        if (key.trim()) columnSet.add(key);
+      }
     }
+    sampler.push(row);
   }
-  collector.pushBatch(rows);
-  onProgress?.(rows.length, 100);
+  onProgress?.(raw.length, 100);
 }
 
 async function parseJsonFile(
   file: File,
-  collector: FullDataCollector,
+  sampler: ReservoirSampler,
   columnSet: Set<string>,
   onProgress?: (rowsProcessed: number, percent: number) => void
 ): Promise<void> {
@@ -190,14 +196,24 @@ async function parseJsonFile(
     throw new Error(`No array of records found in ${file.name}`);
   }
 
-  const rows = normalizeRows(arrayData);
-  for (const row of rows.slice(0, 30)) {
-    for (const k of Object.keys(row)) {
-      if (k.trim()) columnSet.add(k);
+  let rowsProcessed = 0;
+  for (let i = 0; i < arrayData.length; i++) {
+    const item = arrayData[i];
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+    const row = flattenObject(item as Record<string, unknown>);
+    if (i < 30) {
+      for (const key of Object.keys(row)) {
+        if (key.trim()) columnSet.add(key);
+      }
+    }
+    sampler.push(row);
+    rowsProcessed++;
+    if (rowsProcessed % 50_000 === 0) {
+      onProgress?.(rowsProcessed, Math.min(99, Math.round((rowsProcessed / arrayData.length) * 100)));
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
     }
   }
-  collector.pushBatch(rows);
-  onProgress?.(rows.length, 100);
+  onProgress?.(rowsProcessed, 100);
 }
 
 export async function parseDataFiles(
@@ -208,7 +224,7 @@ export async function parseDataFiles(
     throw new Error('No files selected');
   }
 
-  const collector = new FullDataCollector();
+  const sampler = new ReservoirSampler();
   const columnSet = new Set<string>();
   let totalBytes = 0;
 
@@ -223,23 +239,23 @@ export async function parseDataFiles(
         fileName: file.name,
         fileIndex: i + 1,
         totalFiles: files.length,
-        rowsProcessed: collector.totalSeen || rowsProcessed,
+        rowsProcessed: sampler.totalSeen || rowsProcessed,
         percent: overallPct,
       });
     };
 
     if (ext === 'csv' || ext === 'tsv' || ext === 'txt') {
-      await parseCsvFile(file, collector, columnSet, report);
+      await parseCsvFile(file, sampler, columnSet, report);
     } else if (ext === 'xlsx' || ext === 'xls') {
-      await parseExcelFile(file, collector, columnSet, report);
+      await parseExcelFile(file, sampler, columnSet, report);
     } else if (ext === 'json') {
-      await parseJsonFile(file, collector, columnSet, report);
+      await parseJsonFile(file, sampler, columnSet, report);
     } else {
       throw new Error(`Unsupported file format ".${ext}". Please upload CSV, Excel (.xlsx/.xls), or JSON.`);
     }
   }
 
-  if (collector.totalSeen === 0) {
+  if (sampler.totalSeen === 0) {
     throw new Error('The uploaded file(s) contained 0 data rows.');
   }
 
@@ -256,9 +272,9 @@ export async function parseDataFiles(
     name: baseName,
     fileNames: files.map((f) => f.name),
     fileSizeBytes: totalBytes,
-    totalRows: collector.totalSeen,
-    sampleRows: collector.sample,
-    previewRows: collector.preview,
+    totalRows: sampler.totalSeen,
+    sampleRows: sampler.sample,
+    previewRows: sampler.preview,
     columnNames,
   };
 }
