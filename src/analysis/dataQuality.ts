@@ -33,7 +33,7 @@ export function evaluateDataQuality(
         category: 'missing',
         column: col.name,
         title: `High missing rate in ${col.name}`,
-        description: `${col.nullCount.toLocaleString()} of ${col.totalCount.toLocaleString()} sampled rows (${col.nullPercent}%) have empty or null values.`,
+        description: `${col.nullCount.toLocaleString()} of ${col.totalCount.toLocaleString()} retained rows (${col.nullPercent}%) have empty or null values.`,
         affectedCount: col.nullCount,
         affectedPercent: col.nullPercent,
       });
