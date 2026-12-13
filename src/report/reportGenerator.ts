@@ -135,7 +135,7 @@ export async function exportDashboardToPdf(params: {
   if (analysis.kpis.length > 0) {
     drawSectionHeading(
       'Executive Summary & Headline KPIs',
-      `Profiled on ${analysis.sampledRowsCount.toLocaleString()} sampled rows (${analysis.quality.completenessPercent}% cell completeness)`
+      `Analyzed across ${analysis.sampledRowsCount.toLocaleString()} retained rows (${analysis.quality.completenessPercent}% cell completeness)`
     );
 
     const colW = (contentWidth - 6) / 2;
