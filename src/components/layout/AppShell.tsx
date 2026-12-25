@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { useDashboardStore } from '../../store/store';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
-import { getAppThemeFilter, useAppTheme } from '../theme/AppThemeContext';
 
 interface AppShellProps {
   title: string;
@@ -53,7 +52,6 @@ export function AppShell({
   };
 
   const navigate = useNavigate();
-  const { theme } = useAppTheme();
   const {
     dashboards,
     recoverableSession,
@@ -73,10 +71,7 @@ export function AppShell({
   };
 
   return (
-    <div
-      className="relative flex h-screen w-full overflow-hidden bg-[#060B18] text-white"
-      style={{ filter: getAppThemeFilter(theme) }}
-    >
+    <div className="relative flex h-screen w-full overflow-hidden bg-[#060B18] text-white">
       {/* Subtle atmospheric dark-blue gradient orbs */}
       <div
         aria-hidden="true"
