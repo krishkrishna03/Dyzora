@@ -9,6 +9,7 @@ import {
   Pencil,
   Plus,
   Trash2,
+  TrendingUp,
   X,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Home', icon: Home, end: true },
   { to: '/upload', label: 'Upload Data', icon: Plus, end: false },
   { to: '/dashboards', label: 'Dashboards', icon: FolderKanban, end: false },
+  { to: '/financial-intelligence', label: 'Financial Intelligence', icon: TrendingUp, end: false },
   { to: '/datasets', label: 'Datasets', icon: Database, end: false },
   { to: '/templates', label: 'Templates', icon: LayoutTemplate, end: false },
 ];
