@@ -2,7 +2,7 @@
 
 Dyzora is a web application that turns raw data files into polished, interactive analytics dashboards in seconds. Upload a **CSV, Excel, or JSON** file and the built-in analysis engine profiles every column, computes statistics, detects data quality issues, and automatically generates KPI cards, charts, and written insights — all presented in a dark-blue themed workspace that you can edit, filter, rearrange, and export.
 
-Everything runs entirely in your browser. No data is ever sent to a server, and no account is required.
+Files are parsed and analyzed in your browser, and no Dyzora backend or account is required. The optional Financial Intelligence feature can send aggregate-only metrics directly to Sarvam AI after you provide a key and explicitly consent.
 
 ---
 
@@ -75,13 +75,21 @@ Open any dashboard to customize it:
 - Smooth fade/slide transitions, hover states, and 8px spacing system
 - Fully responsive from mobile to desktop
 
+### 9. Financial Intelligence (Optional)
+- Map date, expense/income, and category columns to calculate spending, cash flow, monthly totals, and unusual aggregate patterns locally
+- View financial KPI cards and monthly/category charts before requesting any AI analysis
+- Enter your own Sarvam API key and explicitly consent before sending anonymized category totals, monthly aggregates, and aggregate counts to Sarvam 105B
+- AI-generated spending insights, cautious unusual-pattern explanations, savings recommendations, and monthly summaries
+- The API key is held in page memory only; Dyzora does not save it
+- Browser-origin/CORS restrictions may prevent direct API calls. This frontend-only integration does not use a proxy and cannot bypass a CORS restriction
+
 ---
 
 ## How It Works (End-to-End Flow)
 
 1. **Upload** — Drop a file on the upload page. It's parsed in the browser (streamed if CSV), column types are detected, and a schema preview is shown.
 2. **Analyze** — The analysis engine profiles the data and computes statistics, correlations, distributions, and time series.
-3. **Generate** — KPI cards and charts are selected automatically from the analysis, plus written insights, recommendations, and suggested questions.
+3. **Generate** — KPI cards and charts are selected automatically from the analysis, plus written insights, recommendations, and suggested questions. The optional Financial Intelligence page calculates finance metrics locally and only calls Sarvam after explicit consent.
 4. **Edit & Filter** — Rearrange the grid, edit charts, add new ones, and slice the data with filters — everything recomputes instantly.
 5. **Export & Save** — Download a PNG or a multi-page PDF report. Dashboards, datasets, and templates are all saved automatically in your browser.
 
@@ -116,6 +124,7 @@ src/
 │   ├── LandingPage.jsx            # Welcome / home screen
 │   ├── UploadPage.jsx             # File upload + schema preview
 │   ├── DashboardEditor.jsx        # Main editing canvas
+│   ├── FinancialIntelligence.tsx  # Local finance metrics + opt-in Sarvam insights
 │   ├── DashboardGallery.jsx       # All saved dashboards
 │   ├── DatasetGallery.jsx         # All uploaded datasets
 │   └── TemplateGallery.jsx        # Saved templates
@@ -145,6 +154,9 @@ src/
 │   └── reportGenerator.js         # Multi-page PDF report from the analysis result
 ├── store/
 │   └── store.js                   # Zustand stores (datasets, dashboards, templates)
+├── finance/
+│   ├── financialMetrics.ts        # Local financial aggregation and anonymized payload
+│   └── sarvamClient.ts            # Direct Sarvam Chat Completions client
 └── utils/
     ├── widgetSuggester.ts         # Chart suggestion helpers
     ├── chartDataProcessor.js      # Live filtering & recomputation of chart data
@@ -170,7 +182,7 @@ npm run build
 npm run preview
 ```
 
-No environment variables, API keys, or backend setup are needed — the app is fully self-contained.
+No environment variables or backend setup are needed. The core app works without an API key; Financial Intelligence optionally needs a Sarvam API key entered in the browser.
 
 ---
 
@@ -184,4 +196,6 @@ All data lives in **your browser's IndexedDB** via Zustand's persist middleware,
 | `dyzora-dashboards` | Saved dashboards (charts, layout, filters, analysis snapshot) |
 | `dyzora-templates` | Reusable dashboard templates |
 
-Nothing leaves your machine — there is no server, no account, and no tracking of your data. Clearing your browser storage removes saved datasets and dashboards.
+Uploaded files, transaction rows, and financial calculations remain in your browser. Financial Intelligence sends only aggregate numeric metrics (overall totals, up to six recent monthly totals, counts, anonymized category IDs, and aggregate spending spikes) directly to Sarvam after a per-report consent checkbox is selected. It does not send transaction rows, file contents, dataset/column names, or category labels. Review Sarvam's terms and privacy practices before opting in.
+
+Sarvam API keys are held in page memory only and are not persisted by Dyzora. Because the integration is frontend-only, a key entered into the browser cannot be protected from someone with access to that browser or its developer tools. Direct browser calls may also be blocked by CORS; Dyzora reports that restriction rather than routing requests through a proxy.
