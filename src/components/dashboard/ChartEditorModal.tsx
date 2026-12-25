@@ -9,7 +9,6 @@ import {
   WidgetConfig,
 } from '../../types/analytics';
 import { COLOR_PALETTES } from '../../utils/formatters';
-import { getAppThemeHueRotation, useAppTheme } from '../theme/AppThemeContext';
 import { ChartWidget } from '../charts/ChartWidget';
 
 interface ChartEditorModalProps {
@@ -56,8 +55,6 @@ export function ChartEditorModal({
   onClose,
 }: ChartEditorModalProps) {
   const [draft, setDraft] = useState<WidgetConfig>({ ...initialWidget });
-  const { theme: appTheme } = useAppTheme();
-  const inverseHue = getAppThemeHueRotation(appTheme);
 
   const allColumns = analysis.columns.map((c) => c.name);
   const measureColumns = analysis.measures;
@@ -255,7 +252,7 @@ export function ChartEditorModal({
 
             <div>
               <label className="block text-xs font-medium text-white/85 mb-1.5">
-                Color Theme
+                Chart Palette
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {(Object.keys(COLOR_PALETTES) as ColorPaletteId[]).map((pid) => {
@@ -273,9 +270,6 @@ export function ChartEditorModal({
                     >
                       <span
                         className="flex items-center -space-x-1 shrink-0"
-                        style={{
-                          filter: inverseHue === 0 ? undefined : `hue-rotate(-${inverseHue}deg)`,
-                        }}
                         aria-hidden="true"
                       >
                         <span
