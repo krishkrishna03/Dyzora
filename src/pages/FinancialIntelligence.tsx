@@ -7,7 +7,6 @@ import {
   Database,
   Lightbulb,
   LoaderCircle,
-  LockKeyhole,
   RefreshCw,
   ShieldCheck,
   Sparkles,
@@ -42,6 +41,7 @@ import {
 } from '../finance/sarvamClient';
 
 const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'AUD', 'CAD', 'SGD'];
+const configuredSarvamApiKey = import.meta.env.VITE_SARVAM_API_KEY?.trim() ?? '';
 
 function formatCurrency(value: number, currency: string): string {
   try {
@@ -177,7 +177,6 @@ export function FinancialIntelligence() {
   const [selectedDatasetId, setSelectedDatasetId] = useState('');
   const [mappings, setMappings] = useState<Record<string, FinancialMapping>>({});
   const [currency, setCurrency] = useState('INR');
-  const [apiKey, setApiKey] = useState('');
   const [consentSignature, setConsentSignature] = useState('');
   const [result, setResult] = useState<{
     signature: string;
@@ -244,8 +243,10 @@ export function FinancialIntelligence() {
   };
 
   const handleGenerate = async () => {
-    if (!apiKey.trim()) {
-      setError('Enter your Sarvam API key to continue.');
+    if (!configuredSarvamApiKey) {
+      setError(
+        'Sarvam is not configured. Provide VITE_SARVAM_API_KEY in the environment used to start Vite or build the app.'
+      );
       return;
     }
     if (!metrics) {
@@ -263,7 +264,11 @@ export function FinancialIntelligence() {
     setIsGenerating(true);
     setError('');
     try {
-      const data = await generateFinancialIntelligence(apiKey, metrics, controller.signal);
+      const data = await generateFinancialIntelligence(
+        configuredSarvamApiKey,
+        metrics,
+        controller.signal
+      );
       setResult({ signature, data });
     } catch (requestError) {
       setError(getAiError(requestError));
@@ -612,10 +617,7 @@ export function FinancialIntelligence() {
                         Sarvam Financial Intelligence
                       </h3>
                       <p className="mt-1 max-w-3xl text-xs leading-relaxed text-white/60">
-                        Your key is used for this request only and is not saved by Dyzora. The
-                        browser sends aggregate totals directly to Sarvam; this frontend-only
-                        setup cannot keep a user-entered key secret from someone with access to
-                        this browser.
+                        The browser sends aggregate totals directly to Sarvam after your consent.
                       </p>
                     </div>
                     {currentResult && (
@@ -631,34 +633,29 @@ export function FinancialIntelligence() {
                   </div>
 
                   <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.9fr)]">
-                    <div className="space-y-3">
-                      <label className="block space-y-1.5">
-                        <span className="block text-xs font-medium text-white/85">
-                          Sarvam API key
-                        </span>
-                        <input
-                          type="password"
-                          value={apiKey}
-                          onChange={(event) => setApiKey(event.target.value)}
-                          autoComplete="off"
-                          spellCheck={false}
-                          placeholder="Enter your Sarvam API key"
-                          aria-label="Sarvam API key"
-                          className="w-full rounded-lg border border-blue-400/20 bg-[#0D1730] px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-blue-400/60 focus:outline-none"
-                        />
-                      </label>
-                      <a
-                        href="https://indus.sarvam.ai/key-management?ref=docs"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex text-xs text-blue-200 underline decoration-blue-300/35 underline-offset-4 hover:text-white"
-                      >
-                        Get a key from Sarvam
-                      </a>
-                      <div className="flex items-start gap-2 rounded-xl border border-blue-400/15 bg-[#080F20]/65 p-3 text-[11px] leading-relaxed text-white/65">
-                        <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-200" />
-                        Key is held in memory, never stored in browser storage, and sent only in
-                        the request header to Sarvam&apos;s official API.
+                    <div
+                      role="status"
+                      className={`rounded-xl border p-4 ${
+                        configuredSarvamApiKey
+                          ? 'border-amber-300/20 bg-amber-500/[0.06]'
+                          : 'border-rose-300/25 bg-rose-500/[0.06]'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2">
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" />
+                        <div className="space-y-2 text-[11px] leading-relaxed text-white/75">
+                          <p>
+                            {configuredSarvamApiKey
+                              ? 'Sarvam is configured with VITE_SARVAM_API_KEY.'
+                              : 'Sarvam is not configured. Provide VITE_SARVAM_API_KEY in the environment used to start Vite or build the app.'}
+                          </p>
+                          <p>
+                            Security notice: Vite embeds VITE_ variables in the public browser
+                            bundle. Anyone with access to the deployed app can extract and use
+                            this shared API key. Deploy with a key only if you accept that
+                            exposure; restrict and monitor its usage.
+                          </p>
+                        </div>
                       </div>
                     </div>
 
