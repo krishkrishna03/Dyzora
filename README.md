@@ -1,177 +1,205 @@
 # Dyzora — Privacy-First Dashboard Studio
 
-**Dyzora** is a general-purpose, browser-based dashboard builder for exploring tabular data. It profiles CSV, Excel, and JSON files locally, suggests visualizations, and lets people build, filter, edit, and export dashboards without writing queries or uploading datasets to a Dyzora backend.
+**Dyzora** is a general-purpose, browser-based analytics and dashboard builder. It turns CSV, Excel, and JSON files into profiled data, visualizations, and editable dashboards. Optional **Sarvam AI 105B Financial Intelligence** adds contextual spending insights to locally calculated financial aggregates.
 
-The core analysis and dashboard insights are computed in the browser. **Sarvam AI 105B is an optional, consent-based addition for Financial Intelligence**: it turns a small set of locally aggregated financial metrics into concise explanations and recommendations. Sarvam does not power the general-purpose dashboard generator.
+> The core dashboard analysis is performed locally with Dyzora's analysis engine; it does not send uploaded rows to a generative AI. Sarvam is used only by the optional Financial Intelligence feature, after explicit user consent.
 
-**Sarvam AI Year-End Hackathon project**
+**Project links:** [Live demo](https://dyzora-brown.vercel.app/) · [GitHub repository](https://github.com/krishkrishna03/Dyzora)
 
-| | |
-|---|---|
-| **Live demo** | [dyzora-brown.vercel.app](https://dyzora-brown.vercel.app/) |
-| **GitHub repository** | [krishkrishna03/Dyzora](https://github.com/krishkrishna03/Dyzora) |
+## Problem Statement
 
-## Problem and approach
+Spreadsheet data often requires repetitive cleanup, profiling, chart selection, and dashboard setup before it can support a decision. Cloud analytics workflows can also require uploading source data to a service. Dyzora aims to make this workflow faster and more accessible by profiling files and building dashboards in the browser, with a separate opt-in AI feature for financial summaries that shares aggregates rather than transaction rows.
 
-Turning a spreadsheet into useful answers often requires manual profiling, chart setup, and repeated filtering. Uploading sensitive business data to an external analytics service can also be a barrier. Dyzora streamlines that workflow: users upload a file, review automatically generated analysis, and shape it into an interactive dashboard, with processing kept in the browser by default.
+---
 
-## Screenshots
+## What the Website Can Do
 
-The repository does not currently include screenshot image files. Visit the [live demo](https://dyzora-brown.vercel.app/) to see the current interface. Add real, current captures under `docs/screenshots/` and link them here when those assets are available.
-
-## Features
-
-### Upload and supported data
-
-- Drag and drop or browse for **CSV (`.csv`), TSV (`.tsv`), Excel (`.xlsx`, `.xls`), and JSON (`.json`)** files.
-- Select multiple files to combine them into one dataset.
-- CSV files are parsed in chunks with progress updates.
+### 1. Upload Data and Supported Formats
+- Drag and drop or browse for **CSV (`.csv`)**, **TSV (`.tsv`)**, **Excel (`.xlsx`, `.xls`)**, or **JSON (`.json`)** files.
+- CSV files are parsed in approximately 2 MB chunks with progress updates. The parser yields periodically during large imports to keep the UI responsive.
+- Multiple selected files are parsed into one dataset.
 - Excel import reads the first populated worksheet.
-- JSON import accepts a top-level array of records or a record array in common object properties such as `data`, `rows`, `records`, `items`, or `results`.
-- Nested JSON objects are flattened into columns.
-- The importer tracks the source row count, retains a reservoir sample of up to **5,000 rows** for analysis, and keeps a **50-row preview**. Analysis results are based on the retained sample, not every row in a larger file.
-- The Upload page also includes sample datasets for trying the workflow.
+- JSON accepts an array of records or an object containing a record array (for example, `data`, `rows`, `records`, `items`, or `results`).
+- Dyzora records the total row count, retains a reservoir sample of up to **5,000 rows** for analysis and editing, and keeps a **50-row preview**. Analysis results describe the retained sample, not every row in a larger file.
 
-### Automatic profiling and analysis
+### 2. Automatic Analysis (The Analysis Engine)
+When a dataset is uploaded, Dyzora runs its built-in analysis pipeline locally on the retained sample:
 
-When a dataset is loaded, Dyzora profiles its retained sample and computes:
+| Stage | What it does |
+|---|---|
+| Profile and classify | Infers column types (numeric, categorical, date, boolean, ID, year, geographic), null/unique counts, and roles such as measures, dimensions, dates, identifiers, and flags |
+| Data quality | Reports completeness, exact duplicate rows in the sample, high missingness, constant columns, and high-cardinality categories |
+| Statistics | Calculates numeric summaries including mean, median, standard deviation, min/max, quartiles, IQR, skewness, and outlier counts |
+| Correlations | Computes Pearson correlations for eligible numeric measures |
+| Distributions | Summarizes category, geographic, and boolean values |
+| Time series and segments | Aggregates date-based trends and top-category segments when the columns support them |
+| KPIs and suggestions | Selects headline metrics and chart widgets based on the dataset schema and analysis |
 
-- Column types and roles, including numeric measures, categories, dates, booleans, years, geographic values, and identifiers.
-- Completeness and data-quality signals for missing values, duplicate rows, constant columns, and high-cardinality categories.
-- Numeric summaries such as count, sum, mean, median, standard deviation, minimum, maximum, quartiles, and outlier counts.
-- Correlations between numeric measures, category distributions, and segment aggregations.
-- Date-based time series with day, month, or year granularity selected from the observed date span.
+These built-in insights and recommendations are rule-based outputs from local analysis; they are not generated by Sarvam.
 
-The general dashboard analysis is local and statistics-driven; its summaries and recommendations are not generated by Sarvam.
+### 3. Auto-Generated Dashboards
+From the analysis, Dyzora creates a starting dashboard with widgets that fit the available columns:
+- **KPI cards** — headline numbers like totals, averages, and record counts
+- **Bar charts** — category vs. numeric comparisons
+- **Line & area charts** — trends over time
+- **Pie / donut charts** — share distribution
+- **Stacked bar charts** — two metrics broken down by category
+- **Scatter plots** — correlation between two numeric columns
+- **Data table** — rows from the retained sample
+- **Data-quality heatmap** — a visual overview of column quality
 
-### Automatically suggested dashboards
+The initial chart selection depends on the data available. The editor also supports horizontal and stacked bars, pie and donut charts, line and area charts, scatter plots, KPI cards, data tables, and the quality heatmap.
 
-Based on the detected columns and analysis, Dyzora can suggest KPI cards, charts, and a data table. Available widget types include:
+### 4. Written Insights & Recommendations
+Alongside the charts, the local analysis engine generates plain-language observations, recommendations, and follow-up analytical questions. Depending on the data, observations can describe correlations, outliers, dominant categories, geographic concentration, or data-quality issues.
 
-- KPI cards
-- Bar and horizontal-bar charts
-- Line and area charts
-- Pie and donut charts
-- Stacked bars
-- Scatter plots
-- Data-quality heatmaps
-- Data tables
+### 5. Dashboard Editor
+Open any dashboard to customize it:
+- **Inline title editing** — click the title to rename
+- **Edit widgets** — change titles, visualization type, axes, aggregation, metrics, and palette
+- **Add / remove charts** — build the layout you want
+- **Responsive drag-and-drop grid** — rearrange and resize widgets, or lock the layout
+- **Filter panel (slicers)** — filter categorical columns and date ranges; charts recompute against the filtered retained rows
+- **Workspace tabs** — switch between the dashboard canvas, retained data editor, insights, statistics/correlations, and data quality
+- **Data editing** — edit, add, or remove retained rows; the dataset is re-analyzed after edits
+- **Templates and cross-filtering** — save layouts as templates and filter related views by selecting chart values
+- **Fullscreen mode** — present the dashboard without distractions
 
-The suggested layout depends on the data available. Charts can use different color palettes, and supported chart interactions can cross-filter other dashboard content.
+### 6. Export
+- **PNG** — export a dashboard image
+- **PDF report** — generate a multi-page report with applicable KPI, data-quality, statistics, correlation, chart, insight, and recommendation sections
+- **Clean CSV** — download the current filtered and edited retained rows
 
-### Interactive dashboard editor
+### 7. Libraries for Your Work
+- **Dashboard Gallery** — all saved dashboards as cards, with chart counts and creation dates
+- **Dataset Gallery** — every uploaded dataset, ready to re-analyze
+- **Template Gallery** — save any dashboard as a reusable template, apply it to new datasets, and track usage counts
+- **Sidebar** — recent dashboards with inline rename and delete
 
-- Rename dashboards and add, edit, or remove widgets.
-- Configure chart types, axes, metrics, aggregations, and palettes.
-- Unlock the responsive grid to drag and resize widgets.
-- Filter by supported categorical columns and date ranges; visualizations update against the filtered retained rows.
-- Search, sort, and edit data in the editor, including adding or removing rows.
-- Use fullscreen presentation mode.
-- Save dashboards, datasets, and reusable templates in the browser.
+### 8. Design
+- Dark-blue dashboard workspace with selectable dashboard chart colors
+- Glass-effect cards, responsive layouts, and motion transitions
+- DM Sans and Plus Jakarta Sans typography, with JetBrains Mono for numeric values
+- Responsive from mobile to desktop
 
-### Exports
+### 9. Sarvam AI 105B Financial Intelligence (Optional)
+- Map date, expense, optional income, and category columns; Dyzora calculates financial KPIs, monthly/category totals, and unusual aggregate patterns locally from retained rows.
+- Review local KPI cards and monthly/category charts before requesting an AI report.
+- After explicit per-report consent, the browser sends overall totals, transaction counts, up to six recent monthly aggregates, category totals labeled with anonymous IDs, currency, and locally detected aggregate spending patterns to Sarvam 105B.
+- Sarvam returns contextual spending insights, concise month-by-month trend summaries, cautious explanations of flagged anomalies, and savings recommendations. Anomaly explanations are hypotheses; aggregates alone cannot establish the cause of a change.
+- Raw rows, uploaded files, dataset and column names, and category labels are not included in the Sarvam request.
+- The client calls Sarvam's Chat Completions API directly with model `sarvam-105b`. No Dyzora API proxy is used; browser CORS or network restrictions can prevent a request.
+- `VITE_SARVAM_API_KEY` must be provided at Vite start/build time. Vite embeds `VITE_` values in the public browser bundle, so deployed users can extract and use this shared key. Do not commit a real key; deploy only if you accept this exposure.
 
-- Export the dashboard canvas as a PNG.
-- Generate a multi-page PDF report from the dashboard analysis.
-- Download the current filtered and edited data as a clean CSV.
+---
 
-## Financial Intelligence with Sarvam AI 105B
+## How It Works (End-to-End Flow)
 
-Financial Intelligence maps date, spending, optional income, and category columns, then calculates financial metrics locally. It displays financial KPIs and monthly/category charts before offering an optional AI report.
+1. **Import** — Select one or more supported files. Parsing and schema discovery happen in the browser.
+2. **Analyze** — Dyzora profiles the retained sample and computes local quality reports, statistics, distributions, correlations, segments, and time series.
+3. **Build** — KPI cards, chart suggestions, and local written analysis are assembled into an editable dashboard.
+4. **Customize** — Edit widgets and retained data, filter with slicers, resize the layout, and save templates.
+5. **Export and persist** — Export PNG, PDF, or clean CSV. Dataset, dashboard, and template records persist in browser storage.
+6. **Optional financial AI** — Review and consent to send only financial aggregates to Sarvam 105B for a report.
 
-After the user explicitly consents for that report, Dyzora sends aggregate metrics directly to Sarvam's official [Chat Completions V2 API](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2), using model `sarvam-105b`. The request is limited to information such as:
+---
 
-- Currency, overall totals, monthly counts, and transaction counts.
-- At most the **six most recent monthly aggregates**.
-- Category totals labeled with anonymous IDs rather than category names.
-- Locally detected aggregate spending patterns.
+## Tech Stack
 
-The request does **not** include uploaded files, transaction rows, merchant or category labels, dataset or column names, or transaction-level dates. Sarvam uses the aggregates to generate a financial summary, spending insights, monthly trend summaries, cautious explanations of locally flagged patterns, and savings recommendations. Explanations are hypotheses: aggregate metrics do not reveal the real-world cause of a change.
-
-The API response is validated; invalid or incomplete responses are shown as errors rather than replaced with fabricated results. Browser CORS or network restrictions may prevent direct API calls. Dyzora does not add a backend or proxy to bypass them.
-
-### Configure Sarvam for development or deployment
-
-Set `VITE_SARVAM_API_KEY` in the environment used to start Vite or build the frontend. No `.env` file is required. For Vercel, add the variable in **Project Settings → Environment Variables**, select the deployment environments that need it, and redeploy so Vite rebuilds the app.
-
-The checked-in `.env.example` is only a placeholder; it does not configure a working key. Never put a real key in source code or commit one.
-
-> **Important security limitation:** Vite embeds `VITE_` variables in the public JavaScript bundle. Anyone with access to the deployed app can extract and use this shared Sarvam key. Frontend-only configuration does not keep it secret. Deploy with a key only if you accept this exposure; apply provider-side usage restrictions, monitor usage, and rotate any exposed key.
-
-## Browser architecture and privacy
-
-1. The browser reads the selected file and parses it locally.
-2. Profiling, statistics, chart selection, filtering, and financial aggregation run in the browser against retained rows.
-3. Zustand persists dataset samples, dashboards, and templates to browser IndexedDB through `idb-keyval`; the app also uses browser storage for local preferences and recovery state.
-4. Financial metrics are sent to Sarvam only when a user requests an AI report and consents to that report.
-
-The app does not upload datasets to a Dyzora backend. The page also includes Vercel Analytics and loads fonts from Google Fonts; these may make separate requests for site analytics and fonts, but Dyzora does not pass uploaded rows or financial metrics to those services.
-
-## Technology stack
-
-| Area | Technology |
+| Area | Libraries |
 |---|---|
 | UI and build | React 19, TypeScript, Vite 8 |
-| Routing | React Router 7 |
-| State and browser persistence | Zustand 5, `idb-keyval`, IndexedDB |
-| File input and parsing | `react-dropzone`, Papa Parse, `xlsx` |
-| Charts and dashboard layout | Recharts 3, `react-grid-layout` 2 |
-| Styling and motion | Tailwind CSS 4, Motion |
-| PNG and PDF exports | `html-to-image`, jsPDF |
-| Icons and dates | `lucide-react`, `date-fns` |
-| Site analytics | `@vercel/analytics` |
-| Optional financial AI | Sarvam Chat Completions V2, `sarvam-105b` |
+| Routing and styling | React Router 7, Tailwind CSS 4, custom CSS |
+| State and persistence | Zustand 5, `idb-keyval` (IndexedDB) |
+| File input and parsing | `react-dropzone`, PapaParse, SheetJS (`xlsx`) |
+| Charts and layout | Recharts 3, D3, `react-grid-layout` |
+| Motion and icons | Motion (`motion/react`), Lucide |
+| Export | `html-to-image`, jsPDF |
+| Utilities | `date-fns`; Vercel Analytics is included separately for site telemetry |
 
-## Project structure
+---
 
-```text
+## Project Structure
+
+```
 src/
-├── App.tsx                     # Application routes and demo workspace bootstrap
-├── main.tsx                    # React entry point and Vercel Analytics
-├── analysis/                   # Profiling, quality, statistics, KPIs, charts, insights
+├── App.tsx, main.tsx               # Routes, app bootstrap, Vercel Analytics component
+├── analysis/                       # Profiling, data quality, statistics, KPIs, charts, insights
 ├── components/
-│   ├── charts/                 # Chart widgets and quality visualizations
-│   ├── dashboard/              # Grid, slicers, chart editing, and data editing
-│   ├── layout/                 # Application shell, sidebar, and navigation
-│   └── theme/                  # Dashboard theme context
-├── data/                       # Local CSV/Excel/JSON parsing and sample datasets
-├── finance/                    # Local financial metrics and Sarvam API client
-├── pages/                      # Upload, dashboard, gallery, and finance pages
-├── report/                     # PNG, PDF, and CSV export helpers
-├── store/                      # Zustand stores and IndexedDB persistence
-├── types/                      # Shared analytics and dashboard types
-└── utils/                      # Parsing, formatting, and chart-data helpers
+│   ├── charts/                     # Chart widgets and data-quality heatmap
+│   ├── dashboard/                  # Grid, slicers, chart editor, data editors
+│   ├── layout/                     # App shell, header, sidebar
+│   └── theme/                      # Dashboard theme state
+├── data/                           # Browser file parser and built-in sample datasets
+├── finance/                        # Local financial metrics and Sarvam client
+├── hooks/                          # Dataset re-analysis
+├── pages/                          # Upload, dashboard, galleries, financial intelligence
+├── report/                         # PNG/PDF export
+├── store/                          # Zustand stores and IndexedDB persistence
+├── types/                          # Shared analytics and dashboard types
+└── utils/                          # Value parsing, formatting, chart data and suggestions
 ```
 
-## Installation and local setup
+---
 
-Requirements: Node.js and npm versions compatible with the Vite version in `package.json`.
+## Getting Started
 
 ```bash
-# Install the locked dependencies
+# Install locked dependencies
 npm ci
 
-# Start the Vite development server
+# Start the Vite dev server at http://localhost:3000
 npm run dev
 
-# Type-check the project
+# Type-check
 npm run lint
 
-# Create a production build
+# Build for production
 npm run build
 
-# Serve the production build locally
+# Preview the production build
 npm run preview
 ```
 
-The application opens at the local URL printed by Vite. The development server is for serving the frontend; uploaded data is still processed and stored in the browser.
+The core app works without an API key or backend. To enable Sarvam locally, provide `VITE_SARVAM_API_KEY` to the process that starts Vite. For example, in PowerShell:
 
-## Future improvements
+```powershell
+$env:VITE_SARVAM_API_KEY = "YOUR_SARVAM_API_KEY"
+npm run dev
+```
 
-These are possible next steps, not features currently claimed as implemented:
+For Vercel, open **Project Settings → Environment Variables**, add `VITE_SARVAM_API_KEY` for the intended deployment environment, then redeploy so Vite rebuilds the frontend. The variable must be available at build time; changing it requires a new build/deployment.
 
-- Add checked-in screenshots and more guided examples for the dashboard workflow.
-- Offer user-configurable analysis sample sizes for larger datasets.
-- Add configurable financial reporting windows and category-mapping presets.
-- Expand automated browser and privacy-boundary tests.
-- Explore accessible theme options and additional export formats.
+The browser calls Sarvam directly. There is no backend, serverless function, or proxy in this integration.
+
+**Security warning:** Vite embeds every `VITE_` variable in the public browser bundle. Anyone who can access a deployed application can extract and use this shared Sarvam key. This frontend-only configuration does not protect the key. Deploy it only if you accept that exposure; use provider-side usage restrictions and monitoring. Never put a real key in source code or commit it to the repository.
+
+---
+
+## Data Storage & Privacy
+
+Dataset, dashboard, and template records persist in **browser IndexedDB** via Zustand's persist middleware:
+
+| Store | Contents |
+|---|---|
+| `dyzora-datasets` | Uploaded datasets (schema, sample of up to 5,000 rows, 50-row preview, analysis results) |
+| `dyzora-dashboards` | Saved dashboards (charts, layout, filters, analysis snapshot) |
+| `dyzora-templates` | Reusable dashboard templates |
+
+Files are parsed in the browser; Dyzora's dashboard analysis and financial calculations operate on locally retained rows. Financial Intelligence sends only aggregate numeric metrics (overall totals, up to six recent monthly totals, counts, anonymous category IDs, and aggregate spending patterns) directly to Sarvam after a per-report consent checkbox is selected. It does not send transaction rows, file contents, dataset/column names, or category labels. Review Sarvam's terms and privacy practices before opting in.
+
+Some UI/session preferences also use local storage. The app includes Vercel Analytics for site telemetry; this is separate from file parsing and dataset storage. Direct Sarvam calls may be blocked by browser CORS or network policy; Dyzora reports that restriction rather than routing requests through a proxy.
+
+## Screenshots
+
+There are no screenshot image files in the repository yet. Visit the [live demo](https://dyzora-brown.vercel.app/) for current visuals. When screenshots are added, place them under `docs/screenshots/` and embed them in this section.
+
+## Future Improvements
+
+These are possible next steps, not features currently implemented:
+
+- Add committed product screenshots and guided examples for common datasets.
+- Move parsing and analysis into Web Workers for smoother handling of very large files.
+- Add user-configurable sampling and analysis windows.
+- Expand dashboard sharing and collaboration options.
+- Add further AI-assisted analysis only with explicit privacy boundaries and user consent.
