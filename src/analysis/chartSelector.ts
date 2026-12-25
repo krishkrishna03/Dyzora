@@ -33,59 +33,117 @@ export function buildDefaultResponsiveLayouts(widgets: WidgetConfig[]): Responsi
     xs.push({ i: w.id, x: 0, y: idx * 2, w: 2, h: 2, minW: 2, minH: 2 });
   });
 
-  const kpiRowsLg = Math.ceil(kpis.length / 4) * 2;
   const kpiRowsMd = Math.ceil(kpis.length / 2) * 2;
   const kpiRowsSm = Math.ceil(kpis.length / 2) * 2;
   const kpiRowsXs = kpis.length * 2;
 
-  let curY_lg = kpiRowsLg;
-  let curX_lg = 0;
+  let curY_lg = Math.ceil(kpis.length / 4) * 2;
   let curY_md = kpiRowsMd;
   let curX_md = 0;
   let curY_sm = kpiRowsSm;
   let curY_xs = kpiRowsXs;
+  let desktopRowIndex = 0;
 
-  others.forEach((w, idx) => {
-    const isTable = w.type === 'table';
-    const isFullSpan = isTable || w.type === 'quality_heatmap';
-    // Make primary trend full width or 8-col hero chart if odd count, otherwise clean 6-6 symmetry
-    const nonTableCount = others.filter(
-      (o) => o.type !== 'table' && o.type !== 'quality_heatmap'
-    ).length;
-    const isFirstHeroTrend = idx === 0 && (w.type === 'area' || w.type === 'line') && nonTableCount % 2 === 1;
-    const wLg = isFullSpan ? 12 : isFirstHeroTrend ? 12 : 6;
-    const hLg = isTable ? 5 : 4;
-
-    if (curX_lg + wLg > 12) {
-      curX_lg = 0;
-      curY_lg += hLg;
-    }
-
-    lg.push({ i: w.id, x: curX_lg, y: curY_lg, w: wLg, h: hLg, minW: 3, minH: 3 });
-    curX_lg += wLg;
-    if (curX_lg >= 12) {
-      curX_lg = 0;
-      curY_lg += hLg;
-    }
-
-    const wMd = isFullSpan || isFirstHeroTrend ? 8 : 4;
+  const placeResponsiveWidget = (
+    widget: WidgetConfig,
+    isFullSpan: boolean,
+    mdWidth = 4
+  ) => {
+    const h = widget.type === 'table' ? 5 : 4;
+    const wMd = isFullSpan ? 8 : mdWidth;
     if (curX_md + wMd > 8) {
       curX_md = 0;
-      curY_md += hLg;
+      curY_md += h;
     }
-    md.push({ i: w.id, x: curX_md, y: curY_md, w: wMd, h: hLg, minW: 3, minH: 3 });
+    md.push({ i: widget.id, x: curX_md, y: curY_md, w: wMd, h, minW: 3, minH: 3 });
     curX_md += wMd;
     if (curX_md >= 8) {
       curX_md = 0;
-      curY_md += hLg;
+      curY_md += h;
     }
 
-    sm.push({ i: w.id, x: 0, y: curY_sm, w: 4, h: hLg, minW: 2, minH: 3 });
-    curY_sm += hLg;
+    sm.push({ i: widget.id, x: 0, y: curY_sm, w: 4, h, minW: 2, minH: 3 });
+    curY_sm += h;
 
-    xs.push({ i: w.id, x: 0, y: curY_xs, w: 2, h: hLg, minW: 2, minH: 3 });
-    curY_xs += hLg;
-  });
+    xs.push({ i: widget.id, x: 0, y: curY_xs, w: 2, h, minW: 2, minH: 3 });
+    curY_xs += h;
+  };
+
+  for (let idx = 0; idx < others.length;) {
+    const w = others[idx];
+    const isTable = w.type === 'table';
+    const isFullSpan = isTable || w.type === 'quality_heatmap';
+    if (isFullSpan) {
+      const hLg = isTable ? 5 : 4;
+      lg.push({ i: w.id, x: 0, y: curY_lg, w: 12, h: hLg, minW: 3, minH: 3 });
+      curY_lg += hLg;
+      desktopRowIndex += 1;
+      placeResponsiveWidget(w, true);
+      idx += 1;
+    } else {
+      const isHeroTrend = idx === 0 && (w.type === 'area' || w.type === 'line');
+      let rowWidgets: WidgetConfig[];
+      let rowWidths: number[];
+
+      if (
+        isHeroTrend &&
+        idx + 1 < others.length &&
+        others[idx + 1].type !== 'table' &&
+        others[idx + 1].type !== 'quality_heatmap'
+      ) {
+        rowWidgets = others.slice(idx, idx + 2);
+        rowWidths = [8, 4];
+      } else {
+        let runLength = 0;
+        while (
+          idx + runLength < others.length &&
+          others[idx + runLength].type !== 'table' &&
+          others[idx + runLength].type !== 'quality_heatmap'
+        ) {
+          runLength += 1;
+        }
+
+        const useThreeColumnRow = runLength >= 3 && desktopRowIndex % 2 === 1;
+        const rowCount = useThreeColumnRow ? 3 : Math.min(runLength, 2);
+        rowWidgets = others.slice(idx, idx + rowCount);
+        rowWidths =
+          rowCount === 1
+            ? [12]
+            : rowCount === 3
+              ? [4, 4, 4]
+              : desktopRowIndex % 2 === 0
+                ? [7, 5]
+                : [5, 7];
+      }
+
+      const mdWidths =
+        rowWidgets.length === 1
+          ? [8]
+          : rowWidgets.length === 3
+            ? [5, 3, 8]
+            : isHeroTrend || desktopRowIndex % 2 === 0
+              ? [5, 3]
+              : [3, 5];
+      let x = 0;
+      rowWidgets.forEach((rowWidget, rowIdx) => {
+        const width = rowWidths[rowIdx];
+        lg.push({
+          i: rowWidget.id,
+          x,
+          y: curY_lg,
+          w: width,
+          h: isHeroTrend ? 5 : 4,
+          minW: 3,
+          minH: 3,
+        });
+        x += width;
+        placeResponsiveWidget(rowWidget, false, mdWidths[rowIdx]);
+      });
+      curY_lg += isHeroTrend ? 5 : 4;
+      desktopRowIndex += 1;
+      idx += rowWidgets.length;
+    }
+  }
 
   return { lg, md, sm, xs };
 }
