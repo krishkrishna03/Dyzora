@@ -78,7 +78,7 @@ export function getAppThemeHueRotation(theme: ColorPaletteId): number {
   );
 }
 
-export function getAppThemeFilter(theme: ColorPaletteId): string | undefined {
+export function getDashboardThemeFilter(theme: ColorPaletteId): string | undefined {
   const rotation = getAppThemeHueRotation(theme);
   return rotation === 0 ? undefined : `hue-rotate(${rotation}deg)`;
 }
