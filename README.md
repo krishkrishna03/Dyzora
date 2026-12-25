@@ -78,9 +78,9 @@ Open any dashboard to customize it:
 ### 9. Financial Intelligence (Optional)
 - Map date, expense/income, and category columns to calculate spending, cash flow, monthly totals, and unusual aggregate patterns locally
 - View financial KPI cards and monthly/category charts before requesting any AI analysis
-- Enter your own Sarvam API key and explicitly consent before sending anonymized category totals, monthly aggregates, and aggregate counts to Sarvam 105B
+- Configure the shared Sarvam API key with `VITE_SARVAM_API_KEY`; users must explicitly consent before anonymized category totals, monthly aggregates, and aggregate counts are sent to Sarvam 105B
 - AI-generated spending insights, cautious unusual-pattern explanations, savings recommendations, and monthly summaries
-- The API key is held in page memory only; Dyzora does not save it
+- The Vite key is included in the public browser bundle and can be extracted by anyone with access to the deployed app
 - Browser-origin/CORS restrictions may prevent direct API calls. This frontend-only integration does not use a proxy and cannot bypass a CORS restriction
 
 ---
@@ -182,7 +182,9 @@ npm run build
 npm run preview
 ```
 
-No environment variables or backend setup are needed. The core app works without an API key; Financial Intelligence optionally needs a Sarvam API key entered in the browser.
+The core app does not require environment variables or a backend. To enable Sarvam Financial Intelligence without an `.env` file, provide `VITE_SARVAM_API_KEY` in the environment used to start Vite or in your frontend deployment's build environment. The app calls Sarvam directly from the browser; it does not use a backend, serverless function, or proxy.
+
+**Security warning:** Vite embeds every `VITE_` variable in the public browser bundle. Anyone who can access a deployed application can extract and use this shared Sarvam key. This frontend-only configuration does not protect the key. Deploy it only if you accept that exposure, and use provider-side usage restrictions and monitoring. Never put a real key in source code or commit it to the repository.
 
 ---
 
@@ -198,4 +200,4 @@ All data lives in **your browser's IndexedDB** via Zustand's persist middleware,
 
 Uploaded files, transaction rows, and financial calculations remain in your browser. Financial Intelligence sends only aggregate numeric metrics (overall totals, up to six recent monthly totals, counts, anonymized category IDs, and aggregate spending spikes) directly to Sarvam after a per-report consent checkbox is selected. It does not send transaction rows, file contents, dataset/column names, or category labels. Review Sarvam's terms and privacy practices before opting in.
 
-Sarvam API keys are held in page memory only and are not persisted by Dyzora. Because the integration is frontend-only, a key entered into the browser cannot be protected from someone with access to that browser or its developer tools. Direct browser calls may also be blocked by CORS; Dyzora reports that restriction rather than routing requests through a proxy.
+The Sarvam key is configured with `VITE_SARVAM_API_KEY`, not entered by each user or persisted by Dyzora. It is exposed in the deployed browser bundle as described above. Direct browser calls may also be blocked by CORS; Dyzora reports that restriction rather than routing requests through a proxy.
