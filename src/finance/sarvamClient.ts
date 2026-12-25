@@ -188,7 +188,9 @@ export async function generateFinancialIntelligence(
 ): Promise<FinancialIntelligenceResult> {
   const trimmedKey = apiKey.trim();
   if (!trimmedKey) {
-    throw new Error('Enter your Sarvam API key before generating insights.');
+    throw new Error(
+      'Sarvam is not configured. Provide VITE_SARVAM_API_KEY in the environment used to start Vite or build the app.'
+    );
   }
   if (metrics.validTransactionCount === 0 || metrics.monthly.length === 0) {
     throw new Error('There are no valid dated financial transactions to analyze.');
