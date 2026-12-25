@@ -30,6 +30,7 @@ import { DataEditModal } from '../components/dashboard/DataEditModal';
 import { LiveDataEditor } from '../components/dashboard/LiveDataEditor';
 import { SlicerPanel } from '../components/dashboard/SlicerPanel';
 import { AppShell } from '../components/layout/AppShell';
+import { getDashboardThemeFilter, useAppTheme } from '../components/theme/AppThemeContext';
 import { APP_NAME } from '../config/brand';
 import { useDatasetAutoReanalysis } from '../hooks/useDatasetAutoReanalysis';
 import { exportDashboardToPdf, exportDashboardToPng } from '../report/reportGenerator';
@@ -74,6 +75,8 @@ function downloadCleanCsv(rows: DataRow[], orderedHeaders: string[], fileName: s
 export function DashboardEditor() {
   const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
+  const { theme } = useAppTheme();
+  const dashboardThemeFilter = getDashboardThemeFilter(theme);
 
   const {
     dashboards,
@@ -596,7 +599,12 @@ export function DashboardEditor() {
               </div>
             )}
 
-            <div ref={captureRef} className="relative z-10 pb-8" data-refresh-key={refreshKey}>
+            <div
+              ref={captureRef}
+              className="relative z-10 pb-8"
+              data-refresh-key={refreshKey}
+              style={{ filter: dashboardThemeFilter }}
+            >
               <DashboardGrid
                 datasetName={dataset?.name}
                 widgets={dashboard.widgets}
