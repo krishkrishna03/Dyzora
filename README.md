@@ -15,20 +15,19 @@ Spreadsheet data often requires repetitive cleanup, profiling, chart selection, 
 ## What the Website Can Do
 
 ### 1. Upload Data and Supported Formats
-- Drag and drop or browse for **CSV (`.csv`)**, **TSV (`.tsv`)**, **Excel (`.xlsx`, `.xls`)**, or **JSON (`.json`)** files.
+- Drag and drop or browse for one **CSV (`.csv`)**, **TSV (`.tsv`)**, **Excel (`.xlsx`, `.xls`)**, or **JSON (`.json`)** file.
 - CSV files are parsed in approximately 2 MB chunks with progress updates. The parser yields periodically during large imports to keep the UI responsive.
-- Multiple selected files are parsed into one dataset.
 - Excel import reads the first populated worksheet.
 - JSON accepts an array of records or an object containing a record array (for example, `data`, `rows`, `records`, `items`, or `results`).
-- Dyzora records the total row count, retains a reservoir sample of up to **5,000 rows** for analysis and editing, and keeps a **50-row preview**. Analysis results describe the retained sample, not every row in a larger file.
+- Dyzora retains all parsed rows for analysis, charts, filtering, and editing, and keeps a **50-row preview** for the upload screen.
 
 ### 2. Automatic Analysis (The Analysis Engine)
-When a dataset is uploaded, Dyzora runs its built-in analysis pipeline locally on the retained sample:
+When a dataset is uploaded, Dyzora runs its built-in analysis pipeline locally on all parsed rows:
 
 | Stage | What it does |
 |---|---|
 | Profile and classify | Infers column types (numeric, categorical, date, boolean, ID, year, geographic), null/unique counts, and roles such as measures, dimensions, dates, identifiers, and flags |
-| Data quality | Reports completeness, exact duplicate rows in the sample, high missingness, constant columns, and high-cardinality categories |
+| Data quality | Reports completeness, exact duplicate rows, high missingness, constant columns, and high-cardinality categories |
 | Statistics | Calculates numeric summaries including mean, median, standard deviation, min/max, quartiles, IQR, skewness, and outlier counts |
 | Correlations | Computes Pearson correlations for eligible numeric measures |
 | Distributions | Summarizes category, geographic, and boolean values |
@@ -45,7 +44,7 @@ From the analysis, Dyzora creates a starting dashboard with widgets that fit the
 - **Pie / donut charts** — share distribution
 - **Stacked bar charts** — two metrics broken down by category
 - **Scatter plots** — correlation between two numeric columns
-- **Data table** — rows from the retained sample
+- **Data table** — rows from the uploaded dataset
 - **Data-quality heatmap** — a visual overview of column quality
 
 The initial chart selection depends on the data available. The editor also supports horizontal and stacked bars, pie and donut charts, line and area charts, scatter plots, KPI cards, data tables, and the quality heatmap.
@@ -59,16 +58,16 @@ Open any dashboard to customize it:
 - **Edit widgets** — change titles, visualization type, axes, aggregation, metrics, and palette
 - **Add / remove charts** — build the layout you want
 - **Responsive drag-and-drop grid** — rearrange and resize widgets, or lock the layout
-- **Filter panel (slicers)** — filter categorical columns and date ranges; charts recompute against the filtered retained rows
-- **Workspace tabs** — switch between the dashboard canvas, retained data editor, insights, statistics/correlations, and data quality
-- **Data editing** — edit, add, or remove retained rows; the dataset is re-analyzed after edits
+- **Filter panel (slicers)** — filter categorical columns and date ranges; charts recompute against the filtered dataset
+- **Workspace tabs** — switch between the dashboard canvas, data editor, insights, statistics/correlations, and data quality
+- **Data editing** — edit, add, or remove rows; the dataset is re-analyzed after edits
 - **Templates and cross-filtering** — save layouts as templates and filter related views by selecting chart values
 - **Fullscreen mode** — present the dashboard without distractions
 
 ### 6. Export
 - **PNG** — export a dashboard image
 - **PDF report** — generate a multi-page report with applicable KPI, data-quality, statistics, correlation, chart, insight, and recommendation sections
-- **Clean CSV** — download the current filtered and edited retained rows
+- **Clean CSV** — download the current filtered and edited rows
 
 ### 7. Libraries for Your Work
 - **Dashboard Gallery** — all saved dashboards as cards, with chart counts and creation dates
@@ -83,7 +82,7 @@ Open any dashboard to customize it:
 - Responsive from mobile to desktop
 
 ### 9. Sarvam AI 105B Financial Intelligence (Optional)
-- Map date, expense, optional income, and category columns; Dyzora calculates financial KPIs, monthly/category totals, and unusual aggregate patterns locally from retained rows.
+- Map date, expense, optional income, and category columns; Dyzora calculates financial KPIs, monthly/category totals, and unusual aggregate patterns locally from uploaded rows.
 - Review local KPI cards and monthly/category charts before requesting an AI report.
 - After explicit per-report consent, the browser sends overall totals, transaction counts, up to six recent monthly aggregates, category totals labeled with anonymous IDs, currency, and locally detected aggregate spending patterns to Sarvam 105B.
 - Sarvam returns contextual spending insights, concise month-by-month trend summaries, cautious explanations of flagged anomalies, and savings recommendations. Anomaly explanations are hypotheses; aggregates alone cannot establish the cause of a change.
@@ -95,10 +94,10 @@ Open any dashboard to customize it:
 
 ## How It Works (End-to-End Flow)
 
-1. **Import** — Select one or more supported files. Parsing and schema discovery happen in the browser.
-2. **Analyze** — Dyzora profiles the retained sample and computes local quality reports, statistics, distributions, correlations, segments, and time series.
+1. **Import** — Select one supported file. Parsing and schema discovery happen in the browser.
+2. **Analyze** — Dyzora profiles all parsed rows and computes local quality reports, statistics, distributions, correlations, segments, and time series.
 3. **Build** — KPI cards, chart suggestions, and local written analysis are assembled into an editable dashboard.
-4. **Customize** — Edit widgets and retained data, filter with slicers, resize the layout, and save templates.
+4. **Customize** — Edit data, filter with slicers, resize the layout, and save templates.
 5. **Export and persist** — Export PNG, PDF, or clean CSV. Dataset, dashboard, and template records persist in browser storage.
 6. **Optional financial AI** — Review and consent to send only financial aggregates to Sarvam 105B for a report.
 
