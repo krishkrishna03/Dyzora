@@ -3,11 +3,10 @@ import {
   ArrowRight,
   CheckCircle2,
   FileSpreadsheet,
-  Layers,
   Trash2,
   UploadCloud,
 } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { useNavigate } from 'react-router-dom';
 import { runAnalysisEngine } from '../analysis/engine';
@@ -57,7 +56,7 @@ export function UploadPage() {
       setPreviewAnalysis(analysis);
       setDatasetTitle(payload.name);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to parse uploaded file(s).');
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to parse uploaded file.');
       setParsedPayload(null);
       setPreviewAnalysis(null);
     } finally {
@@ -65,15 +64,12 @@ export function UploadPage() {
     }
   };
 
-  const onDrop = useCallback(
-    (acceptedFiles: File[]) => {
-      if (acceptedFiles.length === 0) return;
-      const merged = [...selectedFiles, ...acceptedFiles];
-      setSelectedFiles(merged);
-      void runParseAndProfile(merged);
-    },
-    [selectedFiles]
-  );
+  const onDrop = (acceptedFiles: File[]) => {
+    const file = acceptedFiles[0];
+    if (!file) return;
+    setSelectedFiles([file]);
+    void runParseAndProfile([file]);
+  };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -84,7 +80,7 @@ export function UploadPage() {
       'application/vnd.ms-excel': ['.xls'],
       'application/json': ['.json'],
     },
-    multiple: true,
+    multiple: false,
   });
 
   const handleRemoveFile = (index: number) => {
@@ -140,70 +136,70 @@ export function UploadPage() {
     <AppShell title="Upload Data" breadcrumb={APP_NAME}>
       <div className="max-w-6xl mx-auto px-4 sm:px-8 py-8 space-y-8">
         {/* Dropzone + Sample Quick-Pick */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-8">
-            <div
-              {...getRootProps()}
-              className={`h-full dv-glass rounded-2xl p-8 flex flex-col items-center justify-center text-center border-2 border-dashed transition-colors cursor-pointer ${
-                isDragActive
-                  ? 'border-blue-400 bg-blue-600/15'
-                  : 'border-blue-400/25 hover:border-blue-400/55'
-              }`}
-            >
-              <input {...getInputProps()} />
-              <div className="w-12 h-12 rounded-xl bg-blue-600/20 border border-blue-400/30 flex items-center justify-center text-white mb-4">
-                <UploadCloud className="w-6 h-6" />
+        {selectedFiles.length === 0 && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="lg:col-span-8">
+              <div
+                {...getRootProps()}
+                className={`h-full dv-glass rounded-2xl p-8 flex flex-col items-center justify-center text-center border-2 border-dashed transition-colors cursor-pointer ${
+                  isDragActive
+                    ? 'border-blue-400 bg-blue-600/15'
+                    : 'border-blue-400/25 hover:border-blue-400/55'
+                }`}
+              >
+                <input {...getInputProps()} />
+                <div className="w-12 h-12 rounded-xl bg-blue-600/20 border border-blue-400/30 flex items-center justify-center text-white mb-4">
+                  <UploadCloud className="w-6 h-6" />
+                </div>
+                <h2 className="font-display text-lg font-semibold text-white">
+                  {isDragActive
+                    ? 'Drop your data files here'
+                    : 'Drag & drop CSV, Excel, or JSON files'}
+                </h2>
+                <p className="text-sm text-white/75 mt-1.5 max-w-md">
+                  Upload one CSV, Excel, or JSON file. Everything stays on your device.
+                </p>
+                <span className="mt-5 inline-flex items-center px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors">
+                  Browse Files
+                </span>
               </div>
-              <h2 className="font-display text-lg font-semibold text-white">
-                {isDragActive
-                  ? 'Drop your data files here'
-                  : 'Drag & drop CSV, Excel, or JSON files'}
-              </h2>
-              <p className="text-sm text-white/75 mt-1.5 max-w-md">
-                Supports streaming CSV parsing for large files, .xlsx/.xls spreadsheets, JSON arrays, and multi-file merging. Everything stays on your device.
-              </p>
-              <span className="mt-5 inline-flex items-center px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors">
-                Browse Files
-              </span>
+            </div>
+
+            <div className="lg:col-span-4 dv-glass rounded-2xl p-5 flex flex-col justify-between space-y-4">
+              <div>
+                <h3 className="font-display text-sm font-semibold text-white">
+                  Or Start With Sample Data
+                </h3>
+                <p className="text-xs text-white/75 mt-1">
+                  Preview how {APP_NAME} profiles columns before uploading your own files.
+                </p>
+              </div>
+              <div className="space-y-2">
+                {SAMPLE_DATASETS.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => handleLoadSample(s)}
+                    className="w-full text-left px-3 py-2.5 rounded-lg bg-[#0D1730] hover:bg-[#132145] border border-blue-400/15 hover:border-blue-400/35 transition-colors cursor-pointer"
+                  >
+                    <div className="text-xs font-semibold text-white">{s.name}</div>
+                    <div className="text-[11px] text-white/75 mt-0.5 font-mono-num">
+                      {s.rowCount.toLocaleString()} rows · {s.columnCount} columns
+                    </div>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
+        )}
 
-          <div className="lg:col-span-4 dv-glass rounded-2xl p-5 flex flex-col justify-between space-y-4">
-            <div>
-              <h3 className="font-display text-sm font-semibold text-white">
-                Or Start With Sample Data
-              </h3>
-              <p className="text-xs text-white/75 mt-1">
-                Preview how {APP_NAME} profiles columns before uploading your own files.
-              </p>
-            </div>
-            <div className="space-y-2">
-              {SAMPLE_DATASETS.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => handleLoadSample(s)}
-                  className="w-full text-left px-3 py-2.5 rounded-lg bg-[#0D1730] hover:bg-[#132145] border border-blue-400/15 hover:border-blue-400/35 transition-colors cursor-pointer"
-                >
-                  <div className="text-xs font-semibold text-white">{s.name}</div>
-                  <div className="text-[11px] text-white/75 mt-0.5 font-mono-num">
-                    {s.rowCount.toLocaleString()} rows · {s.columnCount} columns
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Selected Files Queue (for multi-file merge) */}
+        {/* Selected File */}
         {selectedFiles.length > 0 && (
           <div className="dv-glass rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-white flex items-center gap-2">
-                <Layers className="w-4 h-4 text-white/80" />
-                {selectedFiles.length === 1
-                  ? 'Selected File (drop additional files to merge)'
-                  : `Merging ${selectedFiles.length} Files Into One Dataset`}
+                <FileSpreadsheet className="w-4 h-4 text-white/80" />
+                Selected File
               </span>
               <span className="font-mono-num text-white/75">
                 {formatBytes(selectedFiles.reduce((acc, f) => acc + f.size, 0))}
